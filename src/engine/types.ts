@@ -527,6 +527,11 @@ export interface GameState {
     direction: 'bull' | 'bear' | 'flat';
     bloc: string | null;            // the market bloc the sector die picked
     sectors: SectorId[];            // the sectors in it that moved
+    // Theme rounds move sectors both ways at once: the sectors whose public
+    // companies actually rose and actually fell. Absent on dice rounds, where
+    // every sector in the bloc moved the same way as `direction`.
+    rose?: SectorId[];
+    fell?: SectorId[];
     bp: number;
     sectorTotal: number;            // the round's first-dice total
     moveAvg: number | null;         // the round's second-die average

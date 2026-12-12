@@ -15,13 +15,21 @@ const COLORS = {
   neutral: { fg: '#746858', bg: 'rgba(116,104,88,0.10)', border: 'rgba(116,104,88,0.24)', icon: '—' },
 };
 
+/** Board-tile size, matching the last-move chip: whole percent from 1% up,
+    one decimal below. */
+export function compactPct(net: number): string {
+  const a = Math.abs(net);
+  if (a === 0) return '';
+  return `${a >= 1 ? Math.round(a) : a.toFixed(1)}%`;
+}
+
 export default function FedSignalBadge({ s, code, compact = false, dark = false }: Props) {
   const signal = fedSignalForStock(s, code);
   const colors = COLORS[signal.tone];
   const text = compact
     ? signal.tone === 'neutral'
       ? 'Fed —'
-      : `Fed ${colors.icon}${Math.abs(signal.net) || ''}`
+      : `Fed ${colors.icon}${compactPct(signal.net)}`
     : `${colors.icon} ${signal.label}`;
   const title = signal.lastTitle
     ? `${signal.label} across the last three Fed decisions. Latest: ${signal.lastTitle}.`
