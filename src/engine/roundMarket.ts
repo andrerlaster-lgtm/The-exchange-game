@@ -149,7 +149,17 @@ function resolveMarketTheme(s: GameState): boolean {
   // rose", which every theme would satisfy.
   const net = impacts.reduce((sum, x) => sum + x.pct, 0);
   const direction: MarketDirection = net > 0 ? 'bull' : net < 0 ? 'bear' : 'flat';
-  s.marketRound = { direction, bloc: theme.name, sectors: [...theme.tailwinds, ...theme.headwinds], bp: 500, sectorTotal: 0, moveAvg: null, lap: s.lap };
+  // Report each sector by what its companies actually did, so the banner can
+  // never call a falling headwind sector "up" just because the round netted
+  // bullish.
+  const movedSectors = (up: boolean) => {
+    const seen = new Set<SectorId>();
+    for (const x of impacts) if ((x.pct > 0) === up && x.pct !== 0) seen.add(STOCK_BY_CODE[x.code].sector);
+    return [...seen];
+  };
+  const rose = movedSectors(true);
+  const fell = movedSectors(false);
+  s.marketRound = { direction, bloc: theme.name, sectors: [...rose, ...fell], rose, fell, bp: 500, sectorTotal: 0, moveAvg: null, lap: s.lap };
   s.roundCloseRecap = { theme: theme.name, lap: s.lap, impacts, playerImpacts };
   recordMarketSignal(s, { kind: 'market', title: `Market Theme — ${theme.name}`, summary: `${theme.tailwinds.map((x) => SECTORS[x].name).join(' & ')} gained while ${theme.headwinds.map((x) => SECTORS[x].name).join(' & ')} fell. Only public companies moved.`, impacts });
   addLog(s, `Market Theme resolves — ${theme.name}.`, 'y');

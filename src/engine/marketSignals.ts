@@ -2,6 +2,7 @@ import { IPO_RUN_BP, MARKET_RUN_MOVE_BY_RISK, STOCK_BY_CODE } from '../data';
 import type { Card, Effect } from '../data/types';
 import { eventPool, priceOf } from './rules';
 import { netWorth } from './scoringEngine';
+import { pct } from '../utils/formatMoney';
 import type { GameState, MarketSignal, MarketSignalImpact } from './types';
 
 const MAX_SIGNALS = 24;
@@ -180,7 +181,9 @@ export function fedSignalForStock(s: GameState, code: string): FedStockSignal {
   const moves = decisions.flatMap((signal) => signal.impacts
     .filter((impact) => impact.code === code)
     .map((impact) => ({ ...impact, title: signal.title })));
-  const net = moves.reduce((total, move) => total + move.pct, 0);
+  // Impacts are exact price-change percentages (e.g. -6.781609195402298), so
+  // the net is rounded to one decimal before anything shows it.
+  const net = Math.round(moves.reduce((total, move) => total + move.pct, 0) * 10) / 10 || 0;
   const hasUp = moves.some((move) => move.pct > 0);
   const hasDown = moves.some((move) => move.pct < 0);
   const tone: FedSignalTone = hasUp && hasDown
@@ -191,11 +194,11 @@ export function fedSignalForStock(s: GameState, code: string): FedStockSignal {
         ? 'headwind'
         : 'neutral';
   const label = tone === 'tailwind'
-    ? `Fed Tailwind +${net}`
+    ? `Fed Tailwind ${pct(net)}`
     : tone === 'headwind'
-      ? `Fed Headwind ${net}`
+      ? `Fed Headwind ${pct(net)}`
       : tone === 'mixed'
-        ? `Fed Mixed ${net > 0 ? '+' : ''}${net}`
+        ? `Fed Mixed ${net === 0 ? '0.0%' : pct(net)}`
         : 'No recent Fed effect';
 
   return {
