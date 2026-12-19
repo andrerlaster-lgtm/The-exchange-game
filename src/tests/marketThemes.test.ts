@@ -5,6 +5,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { SECTOR_CODES, STOCK_BY_CODE } from '../data/stocks';
+import { MARKET_THEMES } from '../data/marketThemes';
+import type { SectorId } from '../data/types';
 import { resolveRoundEndMarket } from '../engine/roundMarket';
 import type { GameState } from '../engine';
 import { patch, started } from './helpers';
@@ -142,5 +144,27 @@ describe('a Market Theme resolving', () => {
     const odd = patch(themed((d) => { d.lap = 5; }), (d) => { resolveRoundEndMarket(d); });
     expect(even.bankRateBp).not.toBe(300);
     expect(odd.bankRateBp).toBe(300);
+  });
+});
+
+describe('the Market Theme table', () => {
+  const sectors = Object.keys(SECTOR_CODES) as SectorId[];
+
+  it('names two tailwinds and two headwinds in every theme, never the same sector twice', () => {
+    for (const t of MARKET_THEMES) {
+      expect(t.tailwinds).toHaveLength(2);
+      expect(t.headwinds).toHaveLength(2);
+      expect(new Set([...t.tailwinds, ...t.headwinds]).size).toBe(4);
+    }
+  });
+
+  it('makes every sector a tailwind and a headwind equally often, so none drifts by design', () => {
+    const count = (pick: (t: (typeof MARKET_THEMES)[number]) => SectorId[], sec: SectorId) =>
+      MARKET_THEMES.filter((t) => pick(t).includes(sec)).length;
+    const ups = sectors.map((sec) => count((t) => t.tailwinds, sec));
+    const downs = sectors.map((sec) => count((t) => t.headwinds, sec));
+    expect(new Set(ups).size).toBe(1);
+    expect(ups).toEqual(downs);
+    expect(ups[0]).toBeGreaterThan(0);
   });
 });

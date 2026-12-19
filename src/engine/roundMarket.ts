@@ -122,6 +122,9 @@ function resolveMarketTheme(s: GameState): boolean {
   const playerImpacts = s.players.map((_, playerIndex) => ({
     playerIndex, amount: 0, helped: [] as string[], hurt: [] as string[],
   }));
+  // The theme's own push on the public companies, before upgrades, shields or
+  // the $100 floor soften any of it. See `direction` below.
+  let intendedBp = 0;
   const move = (sectors: readonly SectorId[], dir: 1 | -1) => {
     for (const sector of sectors) for (const code of SECTOR_CODES[sector]) {
       // supply only falls on the first bank purchase / buyout, so it keeps a
@@ -129,6 +132,7 @@ function resolveMarketTheme(s: GameState): boolean {
       if ((s.supply[code] ?? 0) >= 11) continue;
       const risk = STOCK_BY_CODE[code].risk;
       const multiplier = risk === 'Low' ? 0.5 : risk === 'High' ? 1.5 : 1;
+      intendedBp += dir * 500 * multiplier;
       const r = moveRoundMarketPrice(s, code, dir * 500 * multiplier);
       if (r.delta) {
         impacts.push({ code, pct: r.pct });
@@ -145,10 +149,15 @@ function resolveMarketTheme(s: GameState): boolean {
   };
   move(theme.tailwinds, 1); move(theme.headwinds, -1);
   // A theme lifts one set of sectors and presses on another, so the round's
-  // direction is the NET of what actually moved — not "bull because something
-  // rose", which every theme would satisfy.
-  const net = impacts.reduce((sum, x) => sum + x.pct, 0);
-  const direction: MarketDirection = net > 0 ? 'bull' : net < 0 ? 'bear' : 'flat';
+  // direction is the NET of the theme's push across public companies — not
+  // "bull because something rose", which every theme would satisfy.
+  //
+  // It is read from the push BEFORE upgrade protection, shields and the $100
+  // floor (2026-12-19). Reading it from what actually moved made every round
+  // lean bullish: those three only ever soften declines, so a balanced theme
+  // still netted up ~60% of the time, and the every-other-round Bank Rate
+  // nudge then ratcheted the rate up all game.
+  const direction: MarketDirection = intendedBp > 0 ? 'bull' : intendedBp < 0 ? 'bear' : 'flat';
   // Report each sector by what its companies actually did, so the banner can
   // never call a falling headwind sector "up" just because the round netted
   // bullish.

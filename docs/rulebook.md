@@ -644,12 +644,16 @@ One Market Theme is drawn and announced. Each theme names **tailwind** sectors a
 
 | Theme | Tailwinds | Headwinds |
 |---|---|---|
-| Growth Rotation | Technology, Finance, Communications | Consumer, Real Estate |
-| Defensive Rotation | Healthcare, Consumer, Real Estate | Technology, Communications |
-| Energy Shock | Energy, Industrials | Consumer, Real Estate |
-| Infrastructure Boom | Industrials, Energy, Finance | Consumer, Communications |
+| Growth Rotation | Technology, Finance | Consumer, Real Estate |
+| Defensive Rotation | Healthcare, Consumer | Technology, Communications |
+| Energy Shock | Energy, Industrials | Consumer, Communications |
+| Infrastructure Boom | Industrials, Real Estate | Finance, Healthcare |
 | Credit Tightening | Finance, Consumer | Technology, Real Estate |
-| Healthcare Breakthrough | Healthcare, Technology | Energy, Consumer |
+| Healthcare Breakthrough | Healthcare, Technology | Energy, Finance |
+| Stay-at-Home Economy | Communications, Real Estate | Energy, Industrials |
+| Global Reopening | Energy, Communications | Healthcare, Industrials |
+
+**The table is balanced (2026-12-19).** Every theme lifts two sectors and presses two, and every sector is a tailwind in exactly two themes and a headwind in exactly two. No sector is favoured over a whole game; the edge comes from reading the round in front of you. (The earlier six-theme table never pressed Finance, Industrials or Healthcare, so Finance roughly doubled and Real Estate lost about a third over a 25-round game.)
 
 The theme is public the whole round, so everyone trades knowing what the close will reward. What nobody knows is how much of it each player will be able to act on before the round ends.
 
@@ -733,7 +737,7 @@ Two rates run in the background and set the basis points behind loans and part o
 
 **Market Rate** — the market's return, read from the round that just closed: 3% plus that round's move on a Bullish round, minus it on a Bearish one (so a Bullish 5% round reads 8%, a Bearish one −2%). It sits at 3% before any round has closed.
 
-**Spread** — Market Rate − Bank Rate. Zero at the start of a game. A positive spread means the market beat cash last round; a negative one means cash won. It is a read on the game, not a rule: the round-end direction is always an even coin flip.
+**Spread** — Market Rate − Bank Rate. Zero at the start of a game. A positive spread means the market beat cash last round; a negative one means cash won. It is a read on the game, not a rule: because the theme table is balanced, a round is as likely to close down as up over a game, though which companies are public decides any one round.
 
 ## 22. Special Spaces
 
